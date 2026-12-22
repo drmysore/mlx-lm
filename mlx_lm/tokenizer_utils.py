@@ -223,8 +223,8 @@ class BPEStreamingDetokenizer(StreamingDetokenizer):
         byte_decoder = _byte_decoder()
         barr = bytearray()
         for c in seq:
-            res = byte_decoder.get(c, False)
-            if res:
+            res = byte_decoder.get(c)
+            if res is not None:
                 barr.append(res)
             else:
                 barr.extend(bytes(c, "utf-8"))
@@ -256,11 +256,7 @@ class BPEStreamingDetokenizer(StreamingDetokenizer):
             self._unflushed = ""
 
     def finalize(self):
-        byte_decoder = _byte_decoder()
-        current_text = bytearray(byte_decoder[c] for c in self._unflushed).decode(
-            "utf-8",
-            "replace",
-        )
+        current_text = self._decode_bytes(self._unflushed)
         self.text += self._maybe_trim_space(current_text)
         self._unflushed = ""
 
